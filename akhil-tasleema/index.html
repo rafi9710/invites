@@ -125,6 +125,9 @@ body.indic .gate-names,body.indic .hero-names,body.indic .foot-names{font-style:
 .tag{font-family:var(--serif);font-style:italic;font-weight:500;font-size:19px;line-height:1.35;color:var(--gold-soft);text-align:center;margin-top:16px;white-space:pre-line}
 .inv{font-size:15.5px;line-height:1.7;color:var(--muted);text-align:center;white-space:pre-line}
 .par{font-family:var(--serif);font-size:17px;color:var(--gold-soft);text-align:center;margin-top:14px;opacity:.9}
+.par.hfam{display:flex;flex-direction:column;gap:20px;margin-top:24px;opacity:1}
+.hf{display:block;line-height:1.55}
+.hf .rel{display:block;font-family:var(--sans);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .scrollhint{display:flex;flex-direction:column;align-items:center;gap:6px;margin:44px auto 0;background:none;border:0;color:var(--muted);font-family:var(--sans);font-weight:500;font-size:12.5px;cursor:pointer}
 .scrollhint svg{width:16px;height:22px;animation:nudge 2s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
@@ -246,8 +249,8 @@ body.indic .gate-names,body.indic .hero-names,body.indic .foot-names{font-style:
 #music .off{display:none}#music:not(.playing) .on{display:none}#music:not(.playing) .off{display:block}
 @media (prefers-reduced-motion: reduce){.rv{opacity:1;transform:none}.wrap{animation:none}}
 </style>
-<meta name="afx-pv" content="mx6ywu1t">
-<script>!function(){var V="mx6ywu1t";try{var q=new URLSearchParams(location.search);if(q.has("demo"))return;fetch(location.pathname+"?fresh="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/name="afx-pv" content="([a-z0-9]+)"/);if(!m||m[1]===V)return;var k="afx-pv-"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}q.set("v",m[1]);location.replace(location.pathname+"?"+q.toString()+location.hash)}).catch(function(){})}catch(e){}}()</script>
+<meta name="afx-pv" content="mx729pex">
+<script>!function(){var V="mx729pex";try{var q=new URLSearchParams(location.search);if(q.has("demo"))return;fetch(location.pathname+"?fresh="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/name="afx-pv" content="([a-z0-9]+)"/);if(!m||m[1]===V)return;var k="afx-pv-"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}q.set("v",m[1]);location.replace(location.pathname+"?"+q.toString()+location.hash)}).catch(function(){})}catch(e){}}()</script>
 <style>html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img{-webkit-user-drag:none}input,textarea,select{-webkit-user-select:text;user-select:text}</style></head>
 <body class="locked">
 
@@ -488,12 +491,12 @@ const CONFIG = {
   "brideEdu": "",
   "groomNick": "",
   "brideNick": "",
-  "groomFather": "",
-  "groomMother": "",
-  "brideFather": "",
-  "brideMother": "",
-  "groomParents": "",
-  "brideParents": "",
+  "groomFather": "Mr. Ibrahim Byalli",
+  "groomMother": "Mrs. Haseena Byalli",
+  "brideFather": "Mr. Nagur Vali",
+  "brideMother": "Mrs. Gowsia",
+  "groomParents": "Mr. Ibrahim Byalli\nMrs. Haseena Byalli",
+  "brideParents": "Mr. Nagur Vali\nMrs. Gowsia",
   "nameOrder": "groom",
   "doorMode": "panel",
   "layout": "seal",
@@ -566,7 +569,7 @@ const CONFIG = {
   "rsvpId": "5fd647acad004cb883aa",
   "viewUrl": "https://afterfx-invite-studio.afterfxtemplates.workers.dev/api/view/5fd647acad004cb883aa",
   "shareUrl": "https://invites.afterfxtemplates.com/akhil-tasleema/share-1796226230722.jpg",
-  "pv": "mx6ywu1t",
+  "pv": "mx729pex",
   "fonts": {
     "body": "Cormorant Garamond",
     "disp": "Pinyon Script",
@@ -678,7 +681,15 @@ set('f1', A[2]); set('f2', A[3]);
 })();
 set('hTag', CONFIG.coupleSub); if (!CONFIG.coupleSub) drop('hTag');
 set('hInv', CONFIG.inviteLine); if (!CONFIG.inviteLine) drop('hInv');
-set('hPar', CONFIG.parents); if (!CONFIG.parents) drop('hPar');
+/* parents under the invite line: Son of / Daughter of (groom's and bride's father + mother from section 1) */
+(function(){ const e = document.getElementById('hPar'); if (!e) return;
+  const clean = v => String(v || '').trim().replace(/^(s|d)\/o\.?\s*/i, '');
+  const side = g => { const p = (g ? [CONFIG.groomFather, CONFIG.groomMother] : [CONFIG.brideFather, CONFIG.brideMother]).map(clean).filter(Boolean);
+    return p.length ? `<span class="hf"><span class="rel">${esc(g ? T('sealSonOf', 'Son of') : T('sealDaughterOf', 'Daughter of'))}</span>${p.map(esc).join(' &amp;<br>')}</span>` : ''; };
+  const html = bf ? side(false) + side(true) : side(true) + side(false);
+  if (html){ e.innerHTML = html; e.classList.add('hfam'); }
+  else if (CONFIG.parents) e.textContent = CONFIG.parents; else e.remove();
+})();
 /* Arabic / Islamic lines — each shows only when filled in the studio */
 (function(){ const AR = CONFIG.arabic || {};
   [['gAr', 'gate'], ['wAr', 'verse'], ['wArEn', 'verseEn'], ['hAr', 'hero'], ['hHijri', 'hijri'], ['fAr', 'dua'], ['fArEn', 'duaEn']].forEach(([id, k]) => {
